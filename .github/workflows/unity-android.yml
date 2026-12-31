@@ -19,6 +19,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare optional release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/madankar2-release.keystore
+            echo "Release keystore decoded."
+          else
+            echo "No release keystore configured; Unity will create a development/test-signed APK."
+          fi
+
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
         env:
@@ -32,7 +43,6 @@ jobs:
           targetPlatform: Android
           buildMethod: MadankarAndroidBuild.BuildAndroid
           unityVersion: 2022.3.62f1
-          customParameters: -quit -batchmode
           allowDirtyBuild: true
 
       - name: Upload APK
